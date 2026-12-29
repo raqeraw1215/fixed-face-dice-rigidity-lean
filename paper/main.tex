@@ -1,0 +1,375 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor,fancyhdr,tikz}
+\definecolor{ink}{HTML}{173753}
+\definecolor{link}{HTML}{145978}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Rigidity of optimal three-die contests with a fixed face count},
+ pdfauthor={AI-assisted research manuscript}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Rigidity of optimal three-die contests}}
+\fancyhead[R]{\small\color{ink}29 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,:#1}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\AC}{W_{AC}}
+\newcommand{\area}{\mathcal A}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries\color{ink}Rigidity of optimal three-die contests\\[3pt]with a fixed face count\par}
+\vspace{7pt}
+{\large A central block and two integer partitions\par}
+\vspace{7pt}
+{\small Research manuscript \quad$\cdot$\quad 29 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Partition the ranks from \(1\) to \(3n\) among three labeled dice of equal size.
+Maximize the least of the three cyclic win counts.
+For \(n>k\ge8\) and \(1\le s=n^2-nk-k^2<2k-n\), the maximum is known to be \(nk\).
+We prove that every maximizer assigns all \(n\) middle ranks to one die.
+The two outside words are specified by a pair of partitions of total size at
+most \(s\), with equality precisely for balanced dice.
+For \(n=F_{2j+1}\), \(j\ge3\), there are nine labeled maximizers, six balanced.
+The classification and both counts are formalized in Lean~4.
+\end{abstract}
+
+\section{The equality problem}
+Read the owners of the ranks in increasing order to obtain a word \(w\) with
+\(n\) copies of each of \(A,B,C\). For any word \(u\), let \(W_{XY}(u)\) count
+pairs of positions \(i<j\) carrying \(X,Y\), respectively. For independent
+uniform rolls, \(W_{AB}(w)/n^2=\Pr(A<B)\).
+Write
+\[
+ L(w)=\min\{W_{AB}(w),W_{BC}(w),W_{CA}(w)\}.
+\]
+A word is \emph{balanced} when the three counts coincide. All words retain
+their labels and positions. A cyclic change of labels acts on the letters
+alone.
+
+Xu~\cite[Theorem~2]{Xu} determines when the elementary block construction
+attains the largest possible \(L\). We ask what freedom remains in a word
+attaining that value. For example, at \(n=13\), every optimizer assigns the
+ranks \(14,\ldots,26\) to a single die. Once this die is chosen, only three
+words remain possible.
+
+\begin{theorem}\label{main}
+Let \(n>k\ge8\) be integers. Put \(r=n-k\), \(s=n^2-nk-k^2\), and assume
+\begin{equation}\label{range}
+ 1\le s<k-r.
+\end{equation}
+Then \(\max_w L(w)=nk\). A word has \(L(w)\ge nk\) if and only if, after
+a cyclic change of labels, it has the form
+\begin{equation}\label{form}
+ U\,B^n\,V,\qquad
+ (\card{U}_A,\card{U}_C)=(k,r),\qquad
+ (\card{V}_A,\card{V}_C)=(r,k),
+\end{equation}
+where \(U,V\) use only \(A,C\), and \(t=\AC(U)+\AC(V)\le s\).
+The change of labels is unique. The word is balanced if and only if \(t=s\).
+\end{theorem}
+
+The closest comparison is Xu~\cite{Xu}. Write
+\(\alpha=(\sqrt5-1)/2\). Under~\eqref{range}, \(k=\lfloor\alpha n\rfloor\)
+because \(X^2+nX-n^2\) takes the values \(-s\) and
+\(2k+1+n-s>0\) at \(k\) and \(k+1\).
+Xu's Theorems~1 and~2 therefore already give the numerical maximum
+and its balanced attainability, since \(s\le k-2\).
+Xu's Lemmas~8 and~9 study a potential strict improvement.
+At the threshold, the mean inequalities alone yield only \(ad\le bc\),
+and the union may use the entire allowance. Lemma~\ref{arith} determines the exceptional
+pairs under these weak inequalities. Choosing the middle die by the two
+end letters then excludes the exceptions. This is the step that forces
+\emph{every} maximizer into the construction.
+
+\newpage
+\section{Two rectangles at the threshold}
+Throughout the proof assume~\eqref{range}. Substitution gives
+\begin{equation}\label{bounds}
+ r^2=k(k-r)+s,\qquad k/2<r<k,\qquad s<k-r\le r-1 .
+\end{equation}
+Indeed, \(r\le k/2\) would give \(r^2+kr<k^2\). The other inequalities
+follow from~\eqref{range} and integrality. In particular the simpler condition
+\(1\le s,\ 8s\le k\) suffices for~\eqref{range}. Otherwise \(r\ge k-s\ge7k/8\),
+so even \(r\ge3k/4\) would give \(s=r^2+kr-k^2\ge5k^2/16>k/8\).
+
+For each occurrence of \(B\) record the point
+\[
+ (x,y)=(\text{number of earlier }A\text{'s},\ \text{number of later }C\text{'s}).
+\]
+Use all \(n\) points, including repetitions. Their coordinate sums are
+\(W_{AB}\) and \(W_{BC}\). Number the \(A\)'s from the left and the \(C\)'s
+from the right. The rectangle \([1,x]\times[1,y]\) of integer cells consists
+entirely of \(AC\) pairs. A zero side gives the empty rectangle.
+If \(L(w)\ge nk\), both coordinate means are at least \(k\), and any two
+rectangles have union of size at most
+\begin{equation}\label{budget}
+ \AC(w)=n^2-W_{CA}(w)\le n^2-nk=k^2+s .
+\end{equation}
+
+Xu's two-rectangle lemma~\cite[Lemma~8]{Xu} treats strict mean inequalities.
+At equality we need the following version, in which the separating line
+may contain all the points.
+
+\begin{lemma}\label{cross}
+Suppose the two coordinate means are at least \(k\) and no point has both
+coordinates at least \(k\). Then two points have the form
+\[
+ (k-a,k+b),\qquad (k+c,k-d),\qquad a,b,c,d>0,\qquad ad\le bc.
+\]
+\end{lemma}
+\begin{proof}
+Some point has \(y>k\). Otherwise every \(y=k\), forcing every \(x<k\).
+Likewise some point has \(x>k\).
+Among the points with \(y>k\), choose one maximizing \((y-k)/(k-x)\).
+Its denominator is positive. Write the chosen point as \((k-a,k+b)\).
+For all points with \(x\le k\),
+\[
+ b(x-k)+a(y-k)\le0 .
+\]
+This follows from maximality when \(y>k\), and from the signs otherwise,
+including \(x=k\) or \(y=k\). The mean of the left side is nonnegative.
+If every point with \(x>k\) gave strict negativity, the mean would be
+negative. Hence some such point gives a nonnegative value. Its height is
+strictly less than \(k\), so writing it as \((k+c,k-d)\) gives \(bc\ge ad\).
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=0.39cm,y=0.39cm,small node/.style={font=\small}]
+\fill[link!14] (0,0) rectangle (4,9);
+\fill[ink!27] (4,0) rectangle (10,3);
+\draw[ink,thick] (0,0)--(0,9)--(4,9)--(4,3)--(10,3)--(10,0)--cycle;
+\draw[ink] (4,3)--(4,0);
+\draw[densely dashed,ink] (0,6)--(6,6)--(6,0);
+\fill[ink] (4,9) circle (1.7pt) node[above,small node] {\((k-a,k+b)\)};
+\fill[ink] (10,3) circle (1.7pt) node[right,small node] {\((k+c,k-d)\)};
+\fill[link] (6,6) circle (1.7pt) node[above right,small node] {\((k,k)\)};
+\node[small node] at (2,4) {\(k+b\)};
+\node[small node] at (8,1.5) {\(k-d\)};
+\node[below,small node] at (2,0) {\(k-a\)};
+\node[below,small node] at (7,0) {\(a+c\)};
+\end{tikzpicture}
+\end{center}
+The union of the two rectangles in Lemma~\ref{cross} has size
+\((k-a)(k+b)+(a+c)(k-d)\). After subtracting \(k^2\), the bound
+in~\eqref{budget} becomes the last inequality of the next lemma.
+
+\newpage
+\begin{lemma}\label{arith}
+Suppose that \(1\le a,d\le k\) and \(1\le b,c\le r\) are integers with
+\[
+ ad\le bc,\qquad k(b+c)-ab-ad-cd\le s.
+\]
+Then \(b=c=r\) and \(\{a,d\}=\{k,k-r\}\).
+\end{lemma}
+\begin{proof}
+Interchange \((a,b)\) with \((d,c)\) if needed to have \(b\ge c\).
+Put \(u=k-a,\ v=k-d,\ T=u+v\). We will use
+\begin{align}
+ k^2-kT &\le ad=k^2-kT+uv\le bc,\label{prod}\\
+ s &\ge bu+cv-ad\ge c(T-b).\label{area}
+\end{align}
+Here \(u,v\ge0\), and the last step uses \(bu\ge cu\) and \(ad\le bc\).
+
+Suppose \(c<r\). Then \(bc\le r(r-1)<k(k-r)\) by~\eqref{bounds}.
+Hence~\eqref{prod} gives \(T\ge r+1\), and~\eqref{area} gives \(c\le s\).
+Also \(bc<kc\), so a second application of~\eqref{prod} gives
+\(T\ge k-c+1\). Combining these integer bounds yields
+\[
+ s\ge c(k-r-c+1)=k-r+(c-1)(k-r-c)\ge k-r,
+\]
+since \(1\le c\le s<k-r\). This is impossible. Thus \(b=c=r\).
+
+Now~\eqref{prod} gives \(k(T-r)\ge uv-s\ge-s\), while
+\(rT\le ad+s\le r^2+s\). Since \(s<r<k\), integrality forces \(T=r\).
+Consequently \(uv\le s\). If \(u,v\) were both positive, then
+\(uv\ge u+v-1=r-1>s\). Thus \(\{u,v\}=\{0,r\}\), as required.
+\end{proof}
+
+\section{The central block}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Assume \(L(w)\ge nk\). At most two letters occur at the ends of \(w\).
+Make a cyclic change so that \(B\) occurs at neither end.
+There can be no point \((0,n)\), since all letters before the corresponding
+\(B\) would have to be \(B\)'s. Similarly \((n,0)\) would force a final \(B\).
+
+If no rectangle contains the cell \((k,k)\), Lemmas~\ref{cross} and~\ref{arith}
+give \(b=c=r\) and either \(a=k\) or \(d=k\). These cases give exactly the
+two forbidden corners. Thus some rectangle contains \((k,k)\). Its dimensions
+are exactly \(k,k\), since \(k(k+1)>k^2+s\).
+
+Consider any point with \(x+y\ge2k\). Both coordinates are at least
+\(2k-n=k-r>s\). If \(x>k\), the rectangle adds at least \(y>s\) cells to
+the right of the \(k\)-square. If \(y>k\), it adds at least \(x>s\) above it.
+Both violate~\eqref{budget}. Hence every point with \(x+y\ge2k\) equals
+\((k,k)\). The average of \(x+y\) is at least \(2k\), so every point equals
+\((k,k)\).
+
+No \(A\) or \(C\) can occur between two \(B\)'s, since one coordinate
+would change. The common coordinates determine the counts in~\eqref{form}.
+Exactly \(k^2\) pairs counted by \(\AC\) go from \(U\) to \(V\).
+The remaining \(t\) are internal, so \(t\le s\).
+
+Conversely, the three counts of any word in~\eqref{form}, in the indicated
+orientation, are
+\begin{equation}\label{scores}
+ W_{AB}=nk,\qquad W_{BC}=nk,\qquad W_{CA}=n^2-k^2-t=nk+s-t.
+\end{equation}
+For \(t\le s\) the minimum is \(nk\), with balance precisely at \(t=s\).
+Taking \(U=C^rA^k,\ V=C^kA^r\) realizes \(t=0\). This proves the maximum
+as well. Since both outside words have length \(n\), the letter in position
+\(n+1\) determines the unique cyclic change that makes the middle block \(B^n\).
+\end{proof}
+
+\newpage
+\section{Counting the equality cases}
+Write \(p(i)\) for the number of partitions of \(i\), including \(p(0)=1\). Define
+\[
+ q(t)=\sum_{i=0}^{t}p(i)p(t-i).
+\]
+
+\begin{corollary}\label{count}
+Under the hypotheses of Theorem~\ref{main} there are \(3q(s)\) labeled
+balanced maximizers and \(3\sum_{t=0}^s q(t)\) labeled maximizers in all.
+\end{corollary}
+\begin{proof}
+In a binary word with \(a\) letters \(A\) and \(c\) letters \(C\), write down
+the number of later \(C\)'s for each \(A\) from left to right. This is a weakly
+decreasing list with entries in \([0,c]\) and sum \(\AC\).
+Deleting its zeros gives a partition with at most \(a\) parts of size at most
+\(c\). To invert the map, pad with trailing zeros to length \(a\).
+For each successive entry \(z\), insert enough \(C\)'s that \(c-z\) have
+appeared, then insert an \(A\). Finish with the remaining \(C\)'s.
+The list determines every insertion uniquely.
+
+The two rectangles have dimensions \(k\times r\) and \(r\times k\).
+Every partition of an integer at most \(s\) fits in either rectangle by
+\eqref{bounds}, since its length and largest part are each at most \(s\).
+The two lists therefore give \(q(t)\) possibilities at total area \(t\).
+The middle letter separates the three cyclic labelings, and~\eqref{scores}
+selects \(t=s\) for balance. This proves both formulas.
+\end{proof}
+
+\begin{corollary}\label{fib}
+For \(F_0=0,\ F_1=1,\ F_{i+2}=F_{i+1}+F_i\), let
+\((n,k)=(F_{2j+1},F_{2j})\), \(j\ge3\). There are nine labeled
+maximizers of score \(nk\), of which six are balanced.
+\end{corollary}
+\begin{proof}
+Increasing \(j\) by one sends \((n,k)\) to \((2n+k,n+k)\) and preserves
+\(n^2-nk-k^2\). At \(j=3\) the pair is \((13,8)\) and \(s=1\).
+Thus \(8s\le k\) throughout, and the face counts strictly increase.
+Now \(q(0)=1\) and \(q(1)=2\). Apply Corollary~\ref{count}.
+\end{proof}
+
+
+\paragraph{Examples.}
+At \(s=1\), start with \(C^rA^kB^nC^kA^r\).
+One may leave it unchanged or exchange the neighboring \(CA\) at either
+outside boundary for \(AC\). These three choices and the three cyclic
+labelings exhaust the possibilities. The table illustrates how the
+counts depend on \(s\). The row for \(n=26\) satisfies~\eqref{range}
+although \(8s>k\). The first six values of \(q(t)\), starting at zero,
+are \(1,2,5,10,20,36\).
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(n\)&\(k\)&\(s\)&\(nk\)&Balanced&All\\
+\midrule
+13&8&1&104&6&9\\
+26&16&4&416&60&114\\
+34&21&1&714&6&9\\
+68&42&4&2856&60&114\\
+123&76&5&9348&108&222\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Scope of the bound.}
+We make no claim of sharpness for~\eqref{range}.
+For example, at \((n,k,r,s)=(31,19,12,11)\), the quadruple
+\((a,b,c,d)=(18,12,12,8)\) has \(ad=bc=144\) and excess area zero.
+It violates the conclusion of Lemma~\ref{arith} outside our range.
+This arithmetic example alone gives no counterexample to the word
+classification.
+
+\newpage
+\section{Prior work and verification}
+The five-run Fibonacci example goes back to Savage~\cite{Savage}.
+Schaefer and Schweig~\cite[\S4.1 of the preprint]{SS} describe it and
+a balancing swap. They also characterize balance by equal face sums.
+Hur and Kim~\cite{HK} study irreducibility and possible probabilities.
+Kim, Kim, Lee, Lim and So~\cite[Lemma~16 and Theorem~6]{Kim} use a
+central word and adjacent swaps to realize probabilities for triples.
+Rooney~\cite[Theorem~1.2 of the preprint]{Rooney} treats cycles of arbitrary
+length. In the corresponding \href{https://github.com/google-deepmind/formal-papers-2025/tree/2b76adaaed316373e74e4d8467083fc1f8d8b6c7/arxiv/2505.21950}{Lean development},
+the realization theorem quantifies existentially over the face count.
+
+\paragraph{Formal scope.}
+Lean~4 works directly with rank words. Its recursive count adds the
+number of later \(Y\)'s at each \(X\), counting every \(XY\) pair exactly
+once. The conversion to probabilities by division by \(n^2\) is informal.
+The default build checks the reductions to rectangles, the integer
+inequalities, block recovery and the partition bijections. In namespace
+\texttt{Dice}, \texttt{classification} gives the threshold equivalence,
+and \texttt{optimal\_iff} compares with every feasible word.
+The counting results are \texttt{balanced\_count} and \texttt{optimal\_count}.
+The Fibonacci specialization is \texttt{fibonacci\_family}.
+
+\paragraph{Independent checks.}
+For \(n=13\) we enumerated the \(130{,}532\) binary words with \(\AC=65\)
+and separately the \(1{,}746{,}437\) with \(\AC\le65\).
+Insertions of the \(B\)'s correspond to nondecreasing lists of thirteen gaps.
+We pruned branches when the remaining gaps could not supply the required
+coordinate sums, using upper bounds on nonnegative linear combinations.
+Direct counts gave six words with all scores \(104\) and nine with minimum
+at least \(104\). We tested Lemma~\ref{arith} on all 42 admissible pairs
+with \(k\le260\). The proofs do not depend on these checks.
+
+\paragraph{Disclosure.}
+The project brief supplied the proposed classification for \(8s\le k\),
+the partition prediction, the rectangle approach and exploratory counts.
+OpenAI Codex assisted with the proofs, wider parameter range, literature
+searches, Lean code, computations and writing. The verification concerns
+the mathematical statements and makes no claim of priority.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+\bibitem{HK} I. Hur and Y. Kim,
+Possible probability and irreducibility of balanced nontransitive dice,
+\emph{J. Math.} \textbf{2021} (2021), 6648248.
+\doi{10.1155/2021/6648248}. \arxiv{2006.12866}.
+\bibitem{Kim} D. Kim, R. Kim, W. Lee, Y. Lim and Y. So,
+Balanced nontransitive dice: existence and probability,
+\emph{Electron. J. Combin.} \textbf{31} (2024), P1.21.
+\doi{10.37236/11918}.
+\bibitem{Rooney} J. E. Rooney,
+Winning probabilities of balanced and nontransitive \(n\)-tuples of dice,
+\emph{Discrete Math.} \textbf{350} (2027), 115508.
+\doi{10.1016/j.disc.2026.115508}. \arxiv{2505.21950}.
+\bibitem{Savage} R. P. Savage, Jr.,
+The paradox of nontransitive dice,
+\emph{Amer. Math. Monthly} \textbf{101} (1994), 429--436.
+\doi{10.1080/00029890.1994.11996968}.
+\bibitem{SS} A. Schaefer and J. Schweig,
+Balanced nontransitive dice,
+\emph{College Math. J.} \textbf{48} (2017), 10--16.
+\doi{10.4169/college.math.j.48.1.10}. \arxiv{1602.00969}.
+\bibitem{Xu} J. Xu,
+Winning probability spectra of balanced nontransitive triples of dice
+with a fixed number of faces, Zenodo preprint, version 2 (2026).
+\doi{10.5281/zenodo.25635100}.
+\end{thebibliography}
+\end{document}
